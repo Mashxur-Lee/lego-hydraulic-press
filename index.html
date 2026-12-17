@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Lego Hydraulic Press | PHY 121/122</title>
+    <meta
+      name="description"
+      content="A PHY 121/122 project: a motor, Lego gears and two syringes make a hydraulic press with an ideal force gain of about 1,892. Every step explained and calculated."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c9151e' d='M2 11h3V6h8v5h6V6h8v5h3v16H2z'/%3E%3C/svg%3E"
+    />
+
+    <!-- Everything is stored in this repository, so the deck also works with no internet -->
+    <link rel="stylesheet" href="vendor/reveal/reset.css" />
+    <link rel="stylesheet" href="vendor/reveal/reveal.css" />
+    <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <!-- ═══════ SLIDE 1: TITLE ═══════ -->
+        <section class="title-slide">
+          <h1>Lego Hydraulic Press</h1>
+          <h3>A small motor, Lego gears and two syringes, with an ideal force gain of about 1,900</h3>
+          <div class="machine" data-idle></div>
+          <div class="meta">
+            <!-- Team names: replace "A project by a team of four" with your four names -->
+            <p>A project by a team of four</p>
+            <p>PHY 121/122</p>
+            <p>Professor: Dr. Dani</p>
+          </div>
+          <aside class="notes">
+            Speaker 1. Greet the class and introduce the team. Say what the press is in one sentence: a motor turns, the
+            gears push a small syringe, and a larger syringe presses. The drawing moves with the real ratios of our
+            machine: the motor turns 108 times for one turn of the yellow gear. About 30 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 2: THE WHOLE PRESS, WITH ITS TWO BUTTONS ═══════ -->
+        <section id="press-demo">
+          <h2>Press a button, get a force</h2>
+          <div class="content-wrap">
+            <div class="machine"></div>
+            <ul class="stage-key">
+              <li><span class="brick reducer">×3</span> Motor reducer</li>
+              <li><span class="brick worm">×36</span> Worm and big gear</li>
+              <li><span class="brick rack">×3</span> Small gear and rack</li>
+              <li><span class="brick fluid">×5.84</span> Two syringes</li>
+            </ul>
+            <div class="press-controls">
+              <div class="button-pair">
+                <button type="button" class="push" data-direction="1">Hold S1: press</button>
+                <button type="button" class="push" data-direction="-1">Hold S2: release</button>
+              </div>
+              <dl class="readout">
+                <div>
+                  <dt>Motor turns</dt>
+                  <dd data-out="turns">0.0</dd>
+                </div>
+                <div>
+                  <dt>Rack moves</dt>
+                  <dd data-out="rack">0.0 mm</dd>
+                </div>
+                <div>
+                  <dt>Press moves</dt>
+                  <dd data-out="press">0.00 mm</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 1. Hold S1 with the mouse: the motor runs one way and the press rises. Hold S2: it goes back. Follow
+            the force from left to right and name the four stages. Each colour stays the same for the rest of the talk.
+            Point out that the motor needs about 127 turns to empty the 5 ml syringe, while the press moves only 7.6 mm.
+            That small distance is the price of the large force. About 1 minute.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 3: STEP 1, THE BUTTONS ═══════ -->
+        <section>
+          <h2><span class="step-number">1</span> Press a button</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>Two buttons decide which way the motor turns.</p>
+              <ul>
+                <li><strong>S1</strong> sends the current through the motor one way.</li>
+                <li><strong>S2</strong> sends it the other way, so the press can push and also pull back.</li>
+                <li>With no button pressed, or with both, the motor gets no voltage and stops.</li>
+              </ul>
+              <div class="callout-box">
+                <p>
+                  Each button is a changeover switch (SPDT). Released, it connects its side of the circuit to the
+                  positive rail. Pressed, it connects it to ground.
+                </p>
+              </div>
+            </div>
+            <div class="col-img">
+              <img src="images/buttons.jpg" alt="Two push buttons soldered on a small brown board, each with three coloured wires" />
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 1. Show the two black buttons on the brown board. Three wires go to each one: common, normally closed
+            and normally open. There is no microcontroller in the project, only switches and transistors. About 40 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 4: STEP 2, THE H-BRIDGE ═══════ -->
+        <section id="bridge">
+          <h2><span class="step-number">2</span> The H-bridge sets direction</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>Four transistors work as switches. To turn the motor, one diagonal pair conducts.</p>
+              <table class="bridge-table">
+                <thead>
+                  <tr>
+                    <th>Pressed</th>
+                    <th>On</th>
+                    <th>Motor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-path="none">
+                    <td>None</td>
+                    <td>Q3, Q4</td>
+                    <td>Stop</td>
+                  </tr>
+                  <tr data-path="s1">
+                    <td>S1</td>
+                    <td>Q1, Q4</td>
+                    <td>A to B</td>
+                  </tr>
+                  <tr data-path="s2">
+                    <td>S2</td>
+                    <td>Q2, Q3</td>
+                    <td>B to A</td>
+                  </tr>
+                  <tr>
+                    <td>Both</td>
+                    <td>Q1, Q2</td>
+                    <td>Stop</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="button-pair" style="margin-top: 22px">
+                <button type="button" class="push" data-path="s1">S1</button>
+                <button type="button" class="push" data-path="s2">S2</button>
+                <button type="button" class="push" data-path="none">None</button>
+              </div>
+            </div>
+            <div class="col-img schematic">
+              <div class="schematic-figure">
+                <img src="images/schematic.png" alt="Schematic of the H-bridge: four transistors around the motor, two switches, five resistors, four diodes and two capacitors" />
+                <svg viewBox="0 0 1400 720" aria-hidden="true">
+                  <g transform="translate(-20 -92)">
+                    <path class="current-path" data-path="s1" d="M105 139H374V220H614V240M614 268V489H756M856 489H998V547M998 590V758H105" />
+                    <path class="current-path" data-path="s2" hidden d="M105 139H374V220H998V240M998 268V489H856M756 489H614V547M614 590V758H105" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 1. Click S1 and follow the orange line: 5 V, R1, Q1, through the motor from A to B, Q4, ground. Click S2:
+            now it runs through Q2, the motor from B to A, and Q3. The motor sees the opposite voltage, so its torque
+            reverses. S8550 are PNP transistors and D882 are NPN, so the same button signal switches one on and the other
+            off. Possible question: what is shoot-through? For a moment while a button moves, both transistors on one side
+            can conduct and short the supply. Our circuit has no protection against that. About 1 minute.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 5: THE SOLDERED BOARD ═══════ -->
+        <section>
+          <h2>The board we soldered</h2>
+          <div class="row">
+            <div class="col-text">
+              <ul>
+                <li><strong>Q1 to Q4</strong> (S8550 and D882) are the four electronic switches.</li>
+                <li><strong>R1</strong>, two 10 Ω resistors in series, limits the total current.</li>
+                <li><strong>R2 to R5</strong>, 1 kΩ each, limit the base currents.</li>
+                <li><strong>D1 to D4</strong> (HER307) give the motor coil's current a safe path when it is switched off.</li>
+                <li><strong>C1</strong>, 100 nF, removes electrical noise from the motor.</li>
+                <li><strong>C2</strong>, 470 µF, keeps the 5 V USB supply steady.</li>
+              </ul>
+            </div>
+            <div class="col-img">
+              <div class="image-pair">
+                <img src="images/board-front.jpg" alt="Front of the board: two grey resistors, a large capacitor, four transistors and four small resistors" />
+                <img src="images/board-back.jpg" alt="Back of the board: four black diodes and the soldered connections" />
+              </div>
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 1. Top photo, the front: the two grey parts are R1, the tall cylinder is C2, the black parts are the
+            transistors. Bottom photo, the back: the four black diodes. A motor is a coil, so its current cannot stop at
+            once; V = L dI/dt would give a large spike without the diodes. About 40 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 6: OHM'S LAW IN THE CIRCUIT ═══════ -->
+        <section>
+          <h2>How much current flows?</h2>
+          <div class="row">
+            <div class="col-text">
+              <div class="formula-list">
+                <p class="formula-note">Motor at standstill, connected directly to 5 V</p>
+                <p>\[ I = \frac{V}{R_m} = \frac{5\ \text{V}}{2\ \Omega} = 2.5\ \text{A} \]</p>
+                <p class="formula-note">The same motor with R1 = 20 Ω in series</p>
+                <p>\[ I = \frac{V}{R_1 + R_m} = \frac{5}{20 + 2} = 0.227\ \text{A} \]</p>
+                <p>\[ V_m = I R_m = 0.227 \times 2 = 0.45\ \text{V} \]</p>
+                <p class="formula-note">Heat in R1, and the current into one transistor base</p>
+                <p>\[ P_1 = I^2 R_1 = 0.227^2 \times 20 = 1.03\ \text{W} \]</p>
+                <p>\[ I_B \approx \frac{5 - 0.7}{1000} = 4.3\ \text{mA} \]</p>
+              </div>
+            </div>
+            <div class="col-img circuit">
+              <svg viewBox="0 0 400 400" width="100%" role="img" aria-label="Series circuit: a 5 volt supply, a 20 ohm resistor that takes 4.55 volts and a 2 ohm motor that gets 0.45 volts">
+                <path d="M60 170V60H340V95M340 185V222M340 298V340H60V230" fill="none" stroke="#0f2e4a" stroke-width="5" />
+                <rect x="318" y="95" width="44" height="90" rx="3" fill="#f3f8fa" stroke="#0f2e4a" stroke-width="5" />
+                <circle cx="340" cy="260" r="38" fill="#f3f8fa" stroke="#0f2e4a" stroke-width="5" />
+                <path d="M32 170H88M46 230H74" stroke="#0f2e4a" stroke-width="7" />
+                                <text x="340" y="271" text-anchor="middle" font-size="32">M</text>
+                <text x="104" y="207" font-size="25">5 V</text>
+                <text x="300" y="134" text-anchor="end" font-size="25">R1, 20 Ω</text>
+                <text x="300" y="166" text-anchor="end" font-size="25" style="fill: #265a7a">4.55 V</text>
+                <text x="288" y="254" text-anchor="end" font-size="25">Motor, 2 Ω</text>
+                <text x="288" y="286" text-anchor="end" font-size="25" style="fill: #265a7a">0.45 V</text>
+                <path d="M150 60l22-13v26z" fill="#ff7a00" transform="rotate(180 161 60)" />
+                <text x="150" y="38" font-size="25">0.227 A</text>
+              </svg>
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 1. At standstill a motor makes no back-EMF, so only its 2 ohm winding limits the current. R1 protects the
+            circuit, but it takes 4.55 of the 5 volts. The motor keeps 0.45 V, which is too little to start. We used ideal
+            switches here; real transistors take even more. R1 is rated for 2 times 2 W, so 1.03 W is safe. 0.7 V is the
+            usual base-emitter drop. About 1 minute.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 7: MEASUREMENTS ═══════ -->
+        <section>
+          <h2>What the first prototype did</h2>
+          <div class="row">
+            <div class="col-text">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Test</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>No motor, S2 released, then pressed</td>
+                    <td>0 V, then −5 V: polarity switching confirmed</td>
+                  </tr>
+                  <tr>
+                    <td>Motor connected, R1 = 20 Ω</td>
+                    <td>Supply rail falls to 1.5–1.9 V, no start</td>
+                  </tr>
+                  <tr>
+                    <td>R1 bypassed for a short test</td>
+                    <td>Q2 still loses 4.6 − 1.7 = 2.9 V, no start</td>
+                  </tr>
+                  <tr>
+                    <td>Motor directly on the supply</td>
+                    <td>It turns; its winding is about 2 Ω</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="callout-box" style="margin-top: 20px">
+                <p>
+                  Without a load, the switching works. To start the motor, the bridge needs a smaller R1, more base current and
+                  transistors rated for the starting current.
+                </p>
+              </div>
+            </div>
+            <div class="col-img">
+              <img src="images/motor-and-board.jpg" alt="The motor in its gearbox held in a hand, with the transistor board beside it" />
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 1. These are the measurements from our lab report. Be open about them: the first circuit reversed the
+            voltage, but did not start the motor. The calculation on the previous slide explains why. A base current of
+            4.3 mA cannot fully switch on a transistor that should carry an ampere or more, so the transistor itself loses
+            2.9 V. If the circuit has been improved since, say what was changed and what happened. About 1 minute.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 8: STEP 3, MOTOR AND REDUCER ═══════ -->
+        <section>
+          <h2><span class="step-number">3</span> The reducer slows the motor</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>The motor is fast but weak. Its 3:1 gearbox makes the shaft turn three times slower and three times harder.</p>
+              <div class="formula-list">
+                <p class="formula-note">Power stays the same in an ideal gearbox</p>
+                <p>\[ P = \tau_1 \omega_1 = \tau_2 \omega_2 \]</p>
+                <p>\[ \omega_2 = \frac{\omega_1}{3} \quad\Rightarrow\quad \tau_2 = 3\,\tau_1 \]</p>
+              </div>
+              <ol class="gain-strip" data-stages="1"></ol>
+            </div>
+            <div class="col-img">
+              <img src="images/motor-reducer.jpg" alt="The motor and its white gearbox shaft drive a black Lego axle; red arrows show both directions of rotation" />
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 2. The white shaft is the gearbox output. It turns the black Lego axle that leads to the worm. The red
+            arrows show that it can turn either way, depending on the button. Tau is torque, omega is angular speed. We
+            start counting the gain here: times 3. About 45 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 9: STEP 4, WORM AND 36-TOOTH GEAR ═══════ -->
+        <section>
+          <h2><span class="step-number">4</span> The worm turns a big gear</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>One full turn of the worm moves the 36-tooth gear by a single tooth.</p>
+              <div class="formula-list">
+                <p>\[ i = \frac{z_{\text{gear}}}{z_{\text{worm}}} = \frac{36}{1} = 36 \]</p>
+                <p>\[ \tau_3 = 36\,\tau_2 = 36 \times 3\,\tau_1 = 108\,\tau_1 \]</p>
+              </div>
+              <ul>
+                <li>This is the largest gain in the machine.</li>
+                <li>The gear cannot turn the worm back, so the press holds its position when the motor stops.</li>
+              </ul>
+              <ol class="gain-strip" data-stages="2"></ol>
+            </div>
+            <div class="col-img">
+              <img src="images/worm-gear.jpg" alt="A black worm beside the 36-tooth gear; white arrows show how the worm's rotation turns the gear" />
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 2. The worm works like a screw with one thread, so z of the worm is 1. Small arrow: the worm turns. Large
+            arrow: the gear turns, 36 times slower. The holding effect is called self-locking: friction in the worm is larger
+            than the push from the gear. About 45 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 10: STEP 5, 36 TEETH TO 12 TEETH ═══════ -->
+        <section>
+          <h2><span class="step-number">5</span> From 36 teeth to 12</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>
+                Both gears sit on one axle, so they share the same torque. The smaller gear pushes closer to the axle, so
+                its teeth push harder.
+              </p>
+              <div class="formula-list">
+                <p class="formula-note">Lego gears: radius in mm = number of teeth ÷ 2</p>
+                <p>\[ r_{36} = 18\ \text{mm} \qquad r_{12} = 6\ \text{mm} \]</p>
+                <p>\[ F = \frac{\tau}{r} \quad\Rightarrow\quad \frac{F_{12}}{F_{36}} = \frac{r_{36}}{r_{12}} = \frac{18}{6} = 3 \]</p>
+              </div>
+              <ol class="gain-strip" data-stages="3"></ol>
+            </div>
+            <div class="col-img">
+              <img src="images/gear-36-to-12.jpg" alt="The 36-tooth gear and the 12-tooth gear on the same axle; white arrows show them turning together" />
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 2. Likely question: both gears are on the same axle, so where does the 3 come from? Answer: the torque is
+            equal, the force is not. It is a wheel and axle, like a door handle. The force at the edge of the 12-tooth gear is
+            3 times the force at the edge of the 36-tooth gear, because its radius is 3 times smaller. Two arrows in the
+            photo: the gears turn together. About 1 minute.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 11: STEP 6, THE RACK ═══════ -->
+        <section>
+          <h2><span class="step-number">6</span> The small gear moves a rack</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>The rack is a straight, toothed bar. It turns rotation into motion along a line.</p>
+              <div class="formula-list">
+                <p class="formula-note">Rack travel for one turn of the 12-tooth gear</p>
+                <p>\[ s = 2\pi r_{12} = 2\pi \times 6 = 37.7\ \text{mm} \]</p>
+                <p class="formula-note">Rack travel for one turn of the motor</p>
+                <p>\[ s_1 = \frac{37.7}{3 \times 36} = 0.349\ \text{mm} \]</p>
+              </div>
+              <div class="callout-box">
+                <p>The rack adds no gain of its own. It passes on the force from the small gear's teeth.</p>
+              </div>
+            </div>
+            <div class="col-img">
+              <img src="images/rack.jpg" alt="The 12-tooth gear under the worm pushes the long black rack upward, shown by white arrows" />
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 2. The curved arrow is the small gear, the straight arrow is the rack. One motor turn moves the rack by only
+            a third of a millimetre. We need this number later to check the total gain with energy. Hand over to speaker 3.
+            About 40 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 12: STEP 7, THE SMALL SYRINGE ═══════ -->
+        <section>
+          <h2><span class="step-number">7</span> The rack pushes a syringe</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>The rack presses on the piston of the small 5 ml syringe. The force becomes pressure in the liquid.</p>
+              <div class="formula-list">
+                <p class="formula-note">Area of the piston, 12 mm across</p>
+                <p>\[ A_1 = \frac{\pi d_1^2}{4} = \frac{\pi \times 12^2}{4} = 113.1\ \text{mm}^2 \]</p>
+                <p class="formula-note">Example: the rack pushes with 10 N</p>
+                <p>\[ P = \frac{F_1}{A_1} = \frac{10\ \text{N}}{113.1 \times 10^{-6}\ \text{m}^2} = 88.4\ \text{kPa} \]</p>
+              </div>
+            </div>
+            <div class="col-img">
+              <img src="images/small-syringe.jpg" alt="The rack pushes the small syringe's piston, which is tied on with green thread; white arrows point along the syringe" />
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 3. Bottom arrow: the rack. Top arrow: the piston moving into the syringe. The green thread ties the piston
+            to the rack, so the rack can also pull it back when we press S2. 10 N is an example to show the size of the
+            pressure; 88.4 kPa is a little less than one atmosphere, on top of air pressure. About 45 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 13: STEP 8, PASCAL'S LAW ═══════ -->
+        <section>
+          <h2><span class="step-number">8</span> The liquid lifts a larger piston</h2>
+          <div class="row">
+            <div class="col-text">
+              <p><strong>Pascal's law:</strong> pressure added to an enclosed liquid is the same everywhere in it.</p>
+              <div class="formula-list">
+                <p>\[ \frac{F_1}{A_1} = \frac{F_2}{A_2} \quad\Rightarrow\quad \frac{F_2}{F_1} = \frac{A_2}{A_1} \]</p>
+                <p>\[ A_2 = \frac{\pi \times 29^2}{4} = 660.5\ \text{mm}^2 \]</p>
+                <p>\[ \frac{A_2}{A_1} = \left(\frac{d_2}{d_1}\right)^{2} = \left(\frac{29}{12}\right)^{2} = 5.84 \]</p>
+                <p>\[ F_2 = 5.84 \times 10\ \text{N} = 58.4\ \text{N} \]</p>
+              </div>
+              <ol class="gain-strip" data-stages="4"></ol>
+            </div>
+            <div class="col-img wide">
+              <div class="syringes" data-ml="1.5"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 3. 12 mm and 29 mm are the inner diameters of the 5 ml and the 50 ml syringe. The area grows with the
+            square of the diameter, so a piston 2.42 times wider gives 5.84 times the force. The arrows are drawn in the same
+            proportion as the forces. The height difference between the syringes adds rho g h, which is tiny here.
+            About 1 minute.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 14: VOLUME AND WORK ═══════ -->
+        <section>
+          <h2>The price is distance</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>The liquid does not compress, so both pistons move the same volume.</p>
+              <div class="formula-list">
+                <p>\[ A_1 x_1 = A_2 x_2 = V \]</p>
+                <p>\[ x_1 = \frac{5000}{113.1} = 44.2\ \text{mm} \quad x_2 = \frac{5000}{660.5} = 7.57\ \text{mm} \]</p>
+                <p class="formula-note">The work is equal on both sides</p>
+                <p>\[ 10\ \text{N} \times 44.2\ \text{mm} = 58.4\ \text{N} \times 7.57\ \text{mm} = 0.442\ \text{J} \]</p>
+              </div>
+              <div class="slider" data-prevent-swipe>
+                <label for="volume">Move the liquid yourself</label>
+                <input id="volume" type="range" min="0" max="5" step="0.1" value="2.5" />
+              </div>
+              <dl class="readout">
+                <div>
+                  <dt>Volume</dt>
+                  <dd data-out="ml">2.5 ml</dd>
+                </div>
+                <div>
+                  <dt>Small piston</dt>
+                  <dd data-out="x1">22.1 mm</dd>
+                </div>
+                <div>
+                  <dt>Large piston</dt>
+                  <dd data-out="x2">3.8 mm</dd>
+                </div>
+              </dl>
+            </div>
+            <div class="col-img wide">
+              <div class="syringes" data-forces="off" data-slider="#volume"></div>
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 3. Drag the slider. The small piston travels 44.2 mm, the large one only 7.57 mm: 5.84 times less. We gain
+            force and lose the same factor in distance, so energy is conserved. 5000 is the 5 ml volume in cubic millimetres.
+            After you let go of the slider, the arrow keys change slides again. Hand over to speaker 4. About 45 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 15: THE WHOLE GAIN ═══════ -->
+        <section>
+          <h2>All stages together</h2>
+          <div class="content-wrap">
+            <ol class="gain-wall">
+              <li class="brick reducer"><strong>3</strong>Reducer</li>
+              <li class="brick worm"><strong>36</strong>Worm and 36-tooth gear</li>
+              <li class="brick rack"><strong>3</strong>Small gear</li>
+              <li class="brick fluid"><strong>5.84</strong>Two syringes</li>
+            </ol>
+            <p class="gain-result">3 × 36 × 3 × 5.84 ≈ 1,892</p>
+            <p>
+              In an ideal machine, the press pushes about 1,892 times harder than the bare motor would push at the edge of the
+              36-tooth gear, 18 mm from its shaft.
+            </p>
+            <div class="formula-list">
+              <p>\[ F_{\text{press}} = 3 \times 36 \times \frac{18}{6} \times \left(\frac{29}{12}\right)^{2} \times \frac{\tau_{\text{motor}}}{18\ \text{mm}} \]</p>
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 4. Build the product out loud: 3, then 108, then 324, then 1,892. If we round the syringes to 5.8, the result
+            is 1,879. Likely question: 1,892 times compared with what? A gain in force needs a starting force. Ours is the
+            force the motor alone would give at 18 mm from its shaft, the radius of the 36-tooth gear. About 1 minute.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 16: ENERGY CHECK ═══════ -->
+        <section>
+          <h2>Checking it with energy</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>Without losses, work in equals work out. A force 1,892 times larger must move 1,892 times less.</p>
+              <div class="formula-list">
+                <p class="formula-note">Motor's path at 18 mm, for one turn</p>
+                <p>\[ 2\pi \times 18 = 113.1\ \text{mm} \]</p>
+                <p class="formula-note">Path of the press, for the same turn</p>
+                <p>\[ \frac{0.349}{5.84} = 0.0598\ \text{mm} \]</p>
+                <p class="formula-note">The ratio of the two paths</p>
+                <p>\[ \frac{113.1}{0.0598} \approx 1892 \]</p>
+              </div>
+            </div>
+            <div class="col-img wide">
+              <table>
+                <thead>
+                  <tr>
+                    <th>One motor turn</th>
+                    <th class="num">Force</th>
+                    <th class="num">Path</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Motor, at 18 mm</td>
+                    <td class="num">×1</td>
+                    <td class="num">113.1 mm</td>
+                  </tr>
+                  <tr>
+                    <td>Edge of the 36-tooth gear</td>
+                    <td class="num">×108</td>
+                    <td class="num">1.047 mm</td>
+                  </tr>
+                  <tr>
+                    <td>Rack and small piston</td>
+                    <td class="num">×324</td>
+                    <td class="num">0.349 mm</td>
+                  </tr>
+                  <tr>
+                    <td>Press</td>
+                    <td class="num">×1,892</td>
+                    <td class="num">0.0598 mm</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 4. This is an independent check: we used only distances here, and the answer is the same number. In every row
+            of the table, force times path gives 113.1. So nothing is created from nothing. The motor needs about 127 turns to
+            move the press by 7.57 mm. About 45 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 17: IDEAL AND REAL ═══════ -->
+        <section>
+          <h2>Ideal and real force</h2>
+          <div class="row">
+            <div class="col-text">
+              <p>A gain of 1,892 is the upper limit. The real press gives less, because some work turns into heat.</p>
+              <ul>
+                <li>The worm's teeth slide instead of rolling, so this is where most friction is expected.</li>
+                <li>The rubber seals rub against the syringe walls.</li>
+                <li>Air bubbles and a soft tube use up part of the motion.</li>
+              </ul>
+              <div class="formula-list">
+                <p class="formula-note">Example: 0.1 N at the start, η = 30% (assumed, not measured)</p>
+                <p>\[ F_{\text{ideal}} = 1892 \times 0.1 = 189\ \text{N} \]</p>
+                <p>\[ F_{\text{real}} = \eta F_{\text{ideal}} = 0.3 \times 189 = 57\ \text{N} \]</p>
+              </div>
+              <div class="callout-box">
+                <p>To measure η, press on a kitchen scale and divide the real force by the ideal one.</p>
+              </div>
+            </div>
+            <div class="col-img">
+              <img src="images/worm-closeup.jpg" alt="Close-up of the black worm between its yellow and red bushings, beside the small gear and the rack" />
+            </div>
+          </div>
+          <aside class="notes">
+            Speaker 4. Say clearly that 0.1 N and 30% are example values. We have not measured the efficiency of our press yet. 189 N
+            is the weight of about 19 kg, and 57 N is about 6 kg. The scale shows kilograms, so multiply by 9.81 to get newtons.
+            About 1 minute.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 18: TAKEAWAYS ═══════ -->
+        <section>
+          <h2>Three topics in one machine</h2>
+          <div class="content-wrap">
+            <table class="topic-table">
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>Law we used</th>
+                  <th>What it does in the press</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Electricity</strong></td>
+                  <td>\( V = IR \) \( P = I^2 R \)</td>
+                  <td>The H-bridge reverses the voltage, so the motor can turn both ways.</td>
+                </tr>
+                <tr>
+                  <td><strong>Mechanics of gears</strong></td>
+                  <td>\( \tau = F r \) \( \tau_1 \omega_1 = \tau_2 \omega_2 \)</td>
+                  <td>The reducer, the worm and the small gear multiply the force by 324.</td>
+                </tr>
+                <tr>
+                  <td><strong>Fluid mechanics</strong></td>
+                  <td>\( P = \dfrac{F}{A} \) \( A_1 x_1 = A_2 x_2 \)</td>
+                  <td>The two syringes multiply it by 5.84 again.</td>
+                </tr>
+                <tr>
+                  <td><strong>Energy</strong></td>
+                  <td>\( W = F x \)</td>
+                  <td>The force grows 1,892 times and the distance shrinks 1,892 times.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="notes">
+            Speaker 4. One sentence for each row. End with the energy row, because it connects everything: no machine gives
+            extra energy, it only trades distance for force. About 45 seconds.
+          </aside>
+        </section>
+
+        <!-- ═══════ SLIDE 19: THANK YOU ═══════ -->
+        <section class="title-slide">
+          <h1>Thank you</h1>
+          <h3>Questions and discussion</h3>
+          <div class="machine" data-idle></div>
+          <div class="meta">
+            <p>Lego Hydraulic Press</p>
+            <p>PHY 121/122</p>
+            <p>Professor: Dr. Dani</p>
+          </div>
+          <aside class="notes">
+            Everyone. Likely questions: 1,892 times compared with what (slide 15)? Why does the 12-tooth gear add 3 on the same
+            axle (slide 10)? Why did the motor not start through the bridge (slides 6 and 7)? Where is the energy lost
+            (slide 17)? Type a slide's number and press Enter to jump to it.
+          </aside>
+        </section>
+      </div>
+    </div>
+
+    <dialog class="photo-dialog" aria-label="Enlarged photo"><img src="data:," alt="" /></dialog>
+
+    <script src="vendor/reveal/reveal.js"></script>
+    <script src="vendor/reveal/notes.js"></script>
+    <script src="vendor/katex/katex.min.js"></script>
+    <script src="vendor/katex/auto-render.min.js"></script>
+    <script src="js/machine.js"></script>
+    <script src="js/deck.js"></script>
+  </body>
+</html>

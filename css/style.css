@@ -1,0 +1,703 @@
+/* Lego Hydraulic Press: the deck's look.
+   It borrows from building-instruction booklets: pale blue paper, a big step number, flat brick colours.
+   Each stage of the machine keeps one colour in every drawing and in every gain strip. */
+
+@font-face {
+  font-family: "Gabarito";
+  src: url("../vendor/fonts/gabarito-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../vendor/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  --color-primary: #0f2e4a;
+  --color-bg: #dce8ee;
+  --color-accent: #265a7a;
+  --color-text: #17242e;
+  --color-text-secondary: #4b6070;
+  --color-paper: #f3f8fa;
+  --color-line: #a9c0cc;
+
+  --stage-reducer: #c9151e;
+  --stage-worm: #f7c600;
+  --stage-rack: #0c5fb0;
+  --stage-fluid: #117a53;
+
+  --r-main-font: "Figtree", "Segoe UI", Helvetica, Arial, sans-serif;
+  --r-heading-font: "Gabarito", "Segoe UI", Helvetica, Arial, sans-serif;
+  --r-main-font-size: 19px;
+}
+
+/* ── Base ── */
+html,
+body,
+.reveal-viewport {
+  background: var(--color-bg);
+}
+.reveal {
+  font-family: var(--r-main-font);
+  font-size: var(--r-main-font-size);
+  color: var(--color-text);
+}
+.reveal .slides {
+  text-align: left;
+}
+.reveal .slides section {
+  line-height: 1.35;
+}
+.reveal h1,
+.reveal h2,
+.reveal h3 {
+  font-family: var(--r-heading-font);
+  color: var(--color-primary);
+  text-wrap: balance;
+}
+.reveal h1 {
+  font-size: 4em;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+.reveal h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  font-size: 3em;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  min-height: 1.5em;
+}
+.reveal h3 {
+  font-size: 1.4em;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-accent);
+  margin: 0 0 0.35em;
+}
+.reveal p {
+  font-size: 1.4em;
+  margin: 0 0 0.5em;
+}
+.reveal ul,
+.reveal ol.plain-list {
+  margin: 0 0 0.9em;
+  padding-left: 1.2em;
+}
+.reveal ul {
+  list-style: square;
+}
+.reveal li {
+  font-size: 1.2em;
+  margin-bottom: 0.32em;
+}
+.reveal li::marker {
+  color: var(--color-accent);
+}
+.reveal strong {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.reveal em {
+  font-style: normal;
+  color: var(--color-accent);
+}
+.reveal a {
+  color: var(--color-accent);
+}
+
+/* the step's number, as in a building booklet */
+.reveal h2 .step-number {
+  flex: none;
+  font-size: 1.45em;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Two-column row: the backbone of every content slide ── */
+.row {
+  display: flex !important;
+  align-items: center;
+  gap: 2.2em;
+  width: 100%;
+  min-height: 540px;
+  text-align: left;
+}
+.row .col-text {
+  flex: 1 1 55%;
+  min-width: 0;
+}
+.row .col-img {
+  flex: 0 0 36%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.row .col-img.wide {
+  flex: 0 0 46%;
+}
+.row .col-img.schematic {
+  flex: 0 0 63%;
+}
+.content-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 540px;
+}
+
+/* ── Images ── */
+.reveal section img {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+}
+.reveal img.can-enlarge {
+  cursor: zoom-in;
+}
+.reveal img.can-enlarge:focus-visible {
+  outline: 4px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.image-pair {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.reveal .image-pair img {
+  max-height: 250px;
+}
+
+/* ── Formulas ── */
+.formula-list {
+  display: grid;
+  gap: 0.85em;
+  margin: 0 0 1.1em;
+}
+.reveal .formula-list p {
+  margin: 0;
+}
+.reveal .katex-display.fleqn > .katex {
+  padding-left: 0;
+}
+.reveal .katex-display {
+  margin: 0;
+}
+.reveal .katex {
+  font-size: 1.06em;
+  color: var(--color-primary);
+}
+.reveal li .katex,
+.reveal td .katex,
+.reveal .callout-box .katex {
+  font-size: 1.04em;
+}
+.reveal .formula-list p.formula-note {
+  font-size: 1.2em;
+  color: var(--color-text-secondary);
+  margin: 0 0 -0.25em;
+}
+
+/* ── Callout ── */
+.callout-box {
+  background: var(--color-paper);
+  border-radius: 6px;
+  padding: 0.75em 1em;
+}
+.reveal .callout-box p {
+  font-size: 1.2em;
+  margin: 0;
+}
+
+/* ── Bricks: the gain each stage adds ── */
+.reveal .gain-strip,
+.reveal .gain-wall {
+  list-style: none;
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+}
+.reveal .brick {
+  --stud: 30px;
+  position: relative;
+  flex: 0 0 calc(var(--studs) * var(--stud));
+  box-sizing: border-box;
+  height: 44px;
+  margin: 11px 2px 0 0;
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  font-family: var(--r-heading-font);
+  font-size: 1.25em;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--brick);
+}
+.reveal .brick::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(var(--stud) * 0.2),
+    var(--brick) calc(var(--stud) * 0.2) calc(var(--stud) * 0.8),
+    transparent calc(var(--stud) * 0.8) var(--stud)
+  );
+}
+.brick.reducer {
+  --brick: var(--stage-reducer);
+  --studs: 2;
+}
+.reveal .brick.worm {
+  --brick: var(--stage-worm);
+  --studs: 5;
+  color: var(--color-text);
+}
+.brick.rack {
+  --brick: var(--stage-rack);
+  --studs: 2;
+}
+.brick.fluid {
+  --brick: var(--stage-fluid);
+  --studs: 3;
+}
+/* a stage the force has not reached yet */
+.reveal .brick.is-later {
+  --brick: #c3d4dd;
+  color: #5b7282;
+}
+.reveal .gain-strip .gain-total {
+  font-family: var(--r-heading-font);
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 44px;
+  margin: 0 0 0 0.7em;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+/* the big wall on the "whole gain" slide */
+.reveal .gain-wall .brick {
+  --stud: 90px;
+  height: 132px;
+  margin-top: 22px;
+  align-content: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: 500;
+}
+.reveal .gain-wall .brick::before {
+  top: -20px;
+  height: 20px;
+}
+.reveal .gain-wall .brick strong {
+  font-size: 2.3em;
+  font-weight: 800;
+  color: inherit;
+}
+.reveal .gain-wall {
+  margin: 0 0 1.5em;
+  padding: 0;
+}
+.reveal .gain-result {
+  font-family: var(--r-heading-font);
+  font-size: 3em;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-primary);
+  margin: 0 0 0.45em;
+}
+
+/* ── Tables ── */
+.reveal table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.2em;
+}
+.reveal th,
+.reveal td {
+  padding: 0.42em 0.6em 0.42em 0;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+.reveal th {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.reveal td.num,
+.reveal th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.reveal tr:last-child td {
+  border-bottom: 0;
+}
+.reveal .bridge-table tr.is-on td {
+  background: var(--color-paper);
+  font-weight: 700;
+}
+.reveal .bridge-table td:first-child,
+.reveal .bridge-table th:first-child {
+  padding-left: 0.5em;
+}
+.reveal .topic-table td:nth-child(-n + 2) {
+  white-space: nowrap;
+  padding-right: 2.2em;
+}
+.reveal .topic-table .katex {
+  margin-right: 1.1em;
+}
+.reveal .topic-table td {
+  font-size: 1.08em;
+  padding-top: 0.75em;
+  padding-bottom: 0.75em;
+  vertical-align: middle;
+}
+
+/* ── Controls inside slides ── */
+.press-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+}
+.button-pair {
+  display: flex;
+  gap: 10px;
+}
+.reveal button.push {
+  font-family: var(--r-heading-font);
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  background: var(--color-primary);
+  border: 0;
+  border-radius: 6px;
+  padding: 0.8em 1.1em;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #071a2b;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reveal button.push:hover {
+  background: #1a4468;
+}
+.reveal button.push.is-down,
+.reveal button.push:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #071a2b;
+}
+/* the chosen switch takes the colour of the current it lets through */
+.reveal button.push[aria-pressed="true"] {
+  color: var(--color-text);
+  background: #ff8a1f;
+  box-shadow: 0 1px 0 #b85a00;
+}
+.reveal button.push:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin: 0;
+}
+.readout div {
+  display: flex;
+  flex-direction: column;
+}
+.readout dt {
+  font-size: 1em;
+  color: var(--color-text-secondary);
+}
+.readout dd {
+  margin: 0;
+  font-family: var(--r-heading-font);
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+  min-width: 4.6em;
+}
+.slider {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 0.9em;
+}
+.slider label {
+  font-size: 1.2em;
+}
+.slider input {
+  width: 100%;
+  max-width: 440px;
+  height: 28px;
+  accent-color: var(--stage-fluid);
+  cursor: grab;
+}
+
+/* ── Machine drawing ── */
+.machine {
+  width: 100%;
+}
+.machine svg,
+.syringes svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.syringes {
+  width: 100%;
+}
+.machine text,
+.syringes text,
+.circuit text {
+  font-family: var(--r-heading-font);
+  font-weight: 600;
+  fill: var(--color-primary);
+}
+.reveal .stage-key {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 8px 22px;
+  margin: 18px 0 26px;
+  padding: 0;
+}
+.reveal .stage-key li {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.reveal .stage-key .brick {
+  --stud: 20px;
+  --studs: 3;
+  height: 34px;
+  margin: 8px 0 0;
+  font-size: 1em;
+}
+.reveal .stage-key .brick.fluid {
+  --studs: 4;
+}
+.reveal .stage-key .brick::before {
+  top: -6px;
+  height: 6px;
+}
+
+/* ── Schematic with the current drawn on it ── */
+.schematic-figure {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.schematic-figure svg {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  pointer-events: none;
+}
+.current-path {
+  fill: none;
+  stroke: #ff7a00;
+  stroke-width: 9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 22 18;
+  opacity: 0.85;
+  animation: current-flow 0.9s linear infinite;
+}
+.current-path[hidden] {
+  display: none;
+}
+@keyframes current-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+/* ── Title and closing ── */
+.reveal .title-slide {
+  text-align: center;
+}
+.reveal .title-slide h3 {
+  font-size: 1.4em;
+  font-weight: 500;
+  margin: 0.7em 0 1.5em;
+}
+.title-slide .machine {
+  margin: 0 auto 1.9em;
+  max-width: 980px;
+}
+.title-slide .meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2em 2.4em;
+}
+.reveal .title-slide .meta p {
+  margin: 0;
+}
+
+/* ── Reveal's own controls ── */
+.reveal .progress {
+  height: 5px;
+  background: rgba(15, 46, 74, 0.12);
+  color: var(--color-primary);
+}
+.reveal .controls {
+  color: var(--color-primary);
+}
+.reveal .slide-number {
+  font-family: var(--r-heading-font);
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  right: auto;
+  left: 16px;
+  bottom: 12px;
+}
+.reveal .slide-number a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ── Enlarged photo ── */
+.photo-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: 94vw;
+  max-height: 94vh;
+  margin: auto;
+}
+.photo-dialog::backdrop {
+  background: rgba(7, 26, 43, 0.86);
+}
+.photo-dialog img {
+  display: block;
+  max-width: 94vw;
+  max-height: 94vh;
+  border-radius: 8px;
+  background: #fff;
+  cursor: zoom-out;
+}
+
+/* ── A phone held upright: the same slides, stacked ── */
+.is-portrait .reveal {
+  --r-main-font-size: 20px;
+}
+.is-portrait .reveal h1 {
+  font-size: 3.3em;
+}
+.is-portrait .reveal h2 {
+  font-size: 2.2em;
+}
+.is-portrait .row {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 1.3em;
+  min-height: 0;
+  margin-top: 0.8em;
+}
+.is-portrait .row .col-text,
+.is-portrait .row .col-img,
+.is-portrait .row .col-img.wide,
+.is-portrait .row .col-img.schematic {
+  flex: none;
+  width: 100%;
+}
+.is-portrait .content-wrap {
+  min-height: 0;
+  margin-top: 0.8em;
+}
+.is-portrait .reveal section img {
+  max-height: 330px;
+}
+.is-portrait .image-pair {
+  grid-template-columns: 1fr 1.35fr;
+}
+.is-portrait .stage-key {
+  grid-template-columns: 1fr 1fr;
+  justify-content: stretch;
+}
+.is-portrait .reveal .gain-wall .brick {
+  --stud: 45px;
+  height: 120px;
+  font-size: 0.9em;
+}
+.is-portrait .reveal .gain-wall .brick::before {
+  top: -12px;
+  height: 12px;
+}
+.is-portrait .reveal .gain-result {
+  font-size: 2em;
+}
+.is-portrait .reveal .brick {
+  --stud: 26px;
+}
+.is-portrait .title-slide .meta {
+  flex-direction: column;
+}
+.is-portrait .syringes {
+  max-width: 400px;
+  margin: 0 auto;
+}
+.is-portrait .reveal .formula-list .katex {
+  font-size: 0.88em;
+}
+.is-portrait .reveal .stage-key {
+  gap: 8px 14px;
+}
+.is-portrait .reveal .stage-key li {
+  font-size: 1em;
+  gap: 8px;
+}
+.is-portrait .circuit svg {
+  max-width: 330px;
+}
+.is-portrait .reveal .topic-table thead {
+  display: none;
+}
+.is-portrait .reveal .topic-table tr {
+  display: block;
+  padding: 0.7em 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.is-portrait .reveal .topic-table tr:last-child {
+  border-bottom: 0;
+}
+.is-portrait .reveal .topic-table td {
+  display: block;
+  padding: 0.15em 0;
+  border: 0;
+}
